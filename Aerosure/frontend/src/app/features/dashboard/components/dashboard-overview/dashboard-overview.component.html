@@ -1,0 +1,170 @@
+<!-- Dashboard Overview -->
+<div class="mb-10 animate-fade-in">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-wine/10 border border-wine/20 text-wine text-[10px] font-bold uppercase tracking-widest mb-4 font-mono">
+        {{ role }} Terminal Active
+    </div>
+    <h1 class="text-4xl font-extrabold text-wineDark tracking-tight mb-2">Welcome back, <span class="text-gradient">{{ username }}</span></h1>
+    <p class="text-warmGray text-lg">Your {{ role.toLowerCase().replace('_', ' ') }} overview is ready.</p>
+</div>
+
+<!-- CUSTOMER DASHBOARD -->
+<ng-container *ngIf="role === 'CUSTOMER'">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+        <div class="glass-premium p-6 group translate-y-0 hover:-translate-y-1 transition-all duration-300">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center bg-wine/10 text-wine border border-wine/20 group-hover:bg-wine group-hover:text-white transition-all duration-500">
+                    <i class="ri-shield-star-line text-xl"></i>
+                </div>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded tracking-tighter border border-emerald-200">LIVE</span>
+            </div>
+            <h3 class="text-sm font-medium text-warmGray mb-1">Active Policies</h3>
+            <div class="text-3xl font-extrabold text-wineDark tracking-tight">{{ activePoliciesCount }}</div>
+        </div>
+
+        <div class="glass-premium p-6 group translate-y-0 hover:-translate-y-1 transition-all duration-300">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center bg-secondary/10 text-secondary border border-secondary/20 group-hover:bg-secondary group-hover:text-white transition-all duration-500">
+                    <i class="ri-plane-line text-xl"></i>
+                </div>
+            </div>
+            <h3 class="text-sm font-medium text-warmGray mb-1">Total Insured Value</h3>
+            <div class="text-3xl font-extrabold text-wineDark tracking-tight">{{ totalInsuredValue | currency }}</div>
+        </div>
+
+        <div class="glass-premium p-6 group translate-y-0 hover:-translate-y-1 transition-all duration-300">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center bg-purple-100 text-purple-600 border border-purple-200 group-hover:bg-purple-600 group-hover:text-white transition-all duration-500">
+                    <i class="ri-pie-chart-line text-xl"></i>
+                </div>
+                <div class="text-[10px] font-bold text-warmGray uppercase tracking-widest">{{ averageCoveragePercent | number:'1.0-0' }}%</div>
+            </div>
+            <h3 class="text-sm font-medium text-warmGray mb-1">Remaining Coverage</h3>
+            <div class="text-3xl font-extrabold text-wineDark tracking-tight">{{ totalRemainingCoverage | currency }}</div>
+        </div>
+
+        <div class="glass-premium p-6 group translate-y-0 hover:-translate-y-1 transition-all duration-300">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center bg-amber-50 text-amber-600 border border-amber-200 group-hover:bg-amber-600 group-hover:text-white transition-all duration-500">
+                    <i class="ri-alert-line text-xl"></i>
+                </div>
+            </div>
+            <h3 class="text-sm font-medium text-warmGray mb-1">Pending Claims</h3>
+            <div class="text-3xl font-extrabold text-wineDark tracking-tight">{{ pendingClaimsCount }}</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+        <div class="glass-premium p-8 flex flex-col justify-between">
+            <div>
+                <h3 class="text-lg font-bold text-wineDark mb-4">Quick Actions</h3>
+                <div class="space-y-3">
+                    <button routerLink="/assets/add" class="w-full p-3 rounded-xl bg-cream border border-creamDark text-warmGray text-sm font-semibold hover:bg-creamDark/50 hover:border-wine/20 transition-all flex items-center gap-3">
+                        <i class="ri-add-circle-line text-wine"></i> Register New Asset
+                    </button>
+                    <button routerLink="/submit-claim" class="w-full p-3 rounded-xl bg-cream border border-creamDark text-warmGray text-sm font-semibold hover:bg-creamDark/50 hover:border-wine/20 transition-all flex items-center gap-3">
+                        <i class="ri-file-add-line text-amber-600"></i> Submit New Claim
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-container>
+
+<!-- ADMIN DASHBOARD -->
+<ng-container *ngIf="role === 'ADMIN'">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+        <div class="glass-premium p-6 group">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center bg-blue-50 text-blue-600 border border-blue-200 mb-4">
+                <i class="ri-group-line text-xl"></i>
+            </div>
+            <h3 class="text-sm font-medium text-warmGray mb-1">Total Assets</h3>
+            <div class="text-3xl font-extrabold text-wineDark tracking-tight">{{ totalAssetsCount }}</div>
+        </div>
+        <div class="glass-premium p-6 group">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center bg-emerald-50 text-emerald-600 border border-emerald-200 mb-4">
+                <i class="ri-shield-check-line text-xl"></i>
+            </div>
+            <h3 class="text-sm font-medium text-warmGray mb-1">Active Policies</h3>
+            <div class="text-3xl font-extrabold text-wineDark tracking-tight">{{ activePoliciesCount }}</div>
+        </div>
+        <div class="glass-premium p-6 group">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center bg-rose-50 text-rose-600 border border-rose-200 mb-4">
+                <i class="ri-file-warning-line text-xl"></i>
+            </div>
+            <h3 class="text-sm font-medium text-warmGray mb-1">Pending Assignments</h3>
+            <div class="text-3xl font-extrabold text-wineDark tracking-tight">{{ pendingAssignmentPoliciesCount }}</div>
+        </div>
+        <div class="glass-premium p-6 group">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center bg-amber-50 text-amber-600 border border-amber-200 mb-4">
+                <i class="ri-hand-coin-line text-xl"></i>
+            </div>
+            <h3 class="text-sm font-medium text-warmGray mb-1">Unassigned Claims</h3>
+            <div class="text-3xl font-extrabold text-wineDark tracking-tight">{{ pendingClaimsCount }}</div>
+        </div>
+    </div>
+    <!-- Admin Tools -->
+    <div class="glass-premium p-8">
+        <h3 class="text-xl font-bold text-wineDark mb-6">Administrative Control Center</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div routerLink="/policy-products" class="p-6 rounded-2xl bg-cream border border-creamDark hover:bg-creamDark/50 hover:border-wine/20 cursor-pointer transition-all">
+                <i class="ri-settings-5-line text-2xl text-wine mb-3 block"></i>
+                <h4 class="font-bold text-wineDark mb-1">Manage Products</h4>
+                <p class="text-xs text-warmGray">Configure coverage limits and rates.</p>
+            </div>
+            <div routerLink="/users" class="p-6 rounded-2xl bg-cream border border-creamDark hover:bg-creamDark/50 hover:border-wine/20 cursor-pointer transition-all">
+                <i class="ri-user-settings-line text-2xl text-secondary mb-3 block"></i>
+                <h4 class="font-bold text-wineDark mb-1">User Management</h4>
+                <p class="text-xs text-warmGray">Assign roles and permissions.</p>
+            </div>
+            <div routerLink="/reinsurance" class="p-6 rounded-2xl bg-cream border border-creamDark hover:bg-creamDark/50 hover:border-wine/20 cursor-pointer transition-all">
+                <i class="ri-exchange-funds-line text-2xl text-emerald-600 mb-3 block"></i>
+                <h4 class="font-bold text-wineDark mb-1">Reinsurance Oversight</h4>
+                <p class="text-xs text-warmGray">Track reinsurance treaty shares.</p>
+            </div>
+        </div>
+    </div>
+</ng-container>
+
+<!-- UNDERWRITER DASHBOARD -->
+<ng-container *ngIf="role === 'UNDERWRITER'">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div class="glass-premium p-8 border-l-4 border-amber-500">
+            <h3 class="text-sm font-bold text-warmGray uppercase tracking-widest mb-1">Under Review</h3>
+            <div class="text-4xl font-black text-wineDark">{{ underReviewPoliciesCount }}</div>
+            <p class="text-xs text-warmGray mt-2">Applications requiring your decision.</p>
+        </div>
+        <div class="glass-premium p-8 border-l-4 border-emerald-500">
+            <h3 class="text-sm font-bold text-warmGray uppercase tracking-widest mb-1">Active Policies</h3>
+            <div class="text-4xl font-black text-wineDark">{{ activePoliciesCount }}</div>
+            <p class="text-xs text-warmGray mt-2">Currently managed in your portfolio.</p>
+        </div>
+    </div>
+    <div class="glass-premium p-8 text-center py-20">
+         <i class="ri-folder-shield-2-line text-6xl text-creamDark mb-6 block"></i>
+         <h3 class="text-2xl font-bold text-wineDark mb-2">Policy Review Queue</h3>
+         <p class="text-warmGray mb-8 max-w-md mx-auto">Assess risk factors and approve aerospace insurance applications.</p>
+         <button routerLink="/policies" class="btn-primary px-10 py-4">Open Review Workspace</button>
+    </div>
+</ng-container>
+
+<!-- CLAIMS OFFICER DASHBOARD -->
+<ng-container *ngIf="role === 'CLAIMS_OFFICER'">
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+        <div class="glass-premium p-8 border-l-4 border-amber-500">
+            <h3 class="text-sm font-bold text-amber-700 uppercase tracking-widest mb-1">Assigned to Me</h3>
+            <div class="text-4xl font-black text-wineDark">{{ assignedClaimsCount }}</div>
+            <p class="text-xs text-warmGray mt-2">Claims requiring investigation.</p>
+        </div>
+        <div class="glass-premium p-8 border-l-4 border-wine">
+            <h3 class="text-sm font-bold text-warmGray uppercase tracking-widest mb-1">Global Queue</h3>
+            <div class="text-4xl font-black text-wineDark">{{ pendingClaimsCount }}</div>
+            <p class="text-xs text-warmGray mt-2">Claims waiting for assignment.</p>
+        </div>
+    </div>
+    <div class="glass-premium p-8 text-center py-20">
+         <i class="ri-clipboard-line text-6xl text-creamDark mb-6 block"></i>
+         <h3 class="text-2xl font-bold text-wineDark mb-2">Claims Workspace</h3>
+         <p class="text-warmGray mb-8 max-w-md mx-auto">Analyze damage reports and authorize coverage payouts.</p>
+         <button routerLink="/claims" class="btn-primary px-10 py-4">Open Claims Console</button>
+    </div>
+</ng-container>

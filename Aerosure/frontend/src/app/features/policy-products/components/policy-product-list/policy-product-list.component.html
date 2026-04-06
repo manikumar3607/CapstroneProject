@@ -1,0 +1,84 @@
+<div class="glass-premium p-4 md:p-10 animate-fade-in relative min-h-screen overflow-y-auto custom-scrollbar mx-auto max-w-7xl">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-12 border-b border-creamDark pb-8">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold uppercase tracking-widest mb-4">
+                Global Product Registry
+            </div>
+            <h2 class="text-4xl font-extrabold text-wineDark tracking-tight">Policy Marketplace</h2>
+            <p class="text-warmGray mt-2">Configure coverage parameters and insurance derivatives.</p>
+        </div>
+        
+        <button *ngIf="userRole === 'ADMIN'" (click)="onAddProduct()" 
+            class="btn-primary px-8 py-3 text-xs w-full md:w-auto uppercase tracking-widest mt-6 md:mt-0 shadow-lg shadow-wine/20">
+            + Provision New Product
+        </button>
+    </div>
+
+    <div class="glass-premium rounded-2xl overflow-hidden border border-creamDark shadow-sm mb-12 bg-white/30">
+        <div class="overflow-x-auto scrollbar-hide">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-creamDark bg-cream">
+                        <th class="px-8 py-5 text-[10px] font-bold text-warmGray uppercase tracking-widest">Product Offering</th>
+                        <th class="px-8 py-5 text-[10px] font-bold text-warmGray uppercase tracking-widest">Description</th>
+                        <th class="px-8 py-5 text-[10px] font-bold text-warmGray uppercase tracking-widest">Base Rate</th>
+                        <th class="px-8 py-5 text-[10px] font-bold text-warmGray uppercase tracking-widest">Aggregate Limit</th>
+                        <th class="px-8 py-5 text-[10px] font-bold text-warmGray uppercase tracking-widest">Market Status</th>
+                        <th *ngIf="userRole === 'ADMIN'" class="px-8 py-5 text-[10px] font-bold text-warmGray uppercase tracking-widest text-right border-l border-creamDark/30">Operations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let prod of paginatedProducts" class="border-b border-creamDark/50 hover:bg-cream/60 transition-colors group">
+                        <td class="px-8 py-6 border-l-2 border-transparent group-hover:border-wine transition-all">
+                            <span class="text-sm font-bold text-wineDark tracking-tight">{{ prod.name }}</span>
+                        </td>
+                        <td class="px-8 py-6">
+                            <div class="text-xs text-warmGray max-w-xs leading-relaxed italic line-clamp-2">{{ prod.description }}</div>
+                        </td>
+                        <td class="px-8 py-6">
+                             <div class="text-sm font-bold text-emerald-700 font-mono">{{ prod.baseRate | number: '1.2-2' }}%</div>
+                        </td>
+                        <td class="px-8 py-6">
+                             <div class="text-sm font-bold text-wineDark font-mono">{{ prod.aggregateLimit || 0 | currency }}</div>
+                        </td>
+                        <td class="px-8 py-6 uppercase tracking-widest">
+                            <span [class]="prod.active !== false ? 'text-emerald-700 bg-emerald-50 border-emerald-200 shadow-sm shadow-emerald-500/10' : 'text-rose-700 bg-rose-50 border-rose-200'" 
+                                  class="text-[9px] font-black py-1.5 px-3 border rounded-full">
+                              {{ prod.active !== false ? 'Market Active' : 'Market Paused' }}
+                            </span>
+                        </td>
+                        <td *ngIf="userRole === 'ADMIN'" class="px-8 py-6 text-right border-l border-creamDark/30 align-middle">
+                             <button (click)="toggleStatus(prod)" 
+                                [class]="prod.active !== false ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-600 hover:text-white hover:border-rose-600' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-600'"
+                                class="text-[9px] font-black uppercase tracking-widest px-4 py-2 border rounded-lg transition-all duration-300">
+                                {{ prod.active !== false ? 'Offline' : 'Online' }}
+                             </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div *ngIf="products.length === 0" class="p-24 text-center">
+                <i class="ri-stack-line text-6xl text-creamDark mb-4 block mx-auto"></i>
+                <p class="text-warmGray font-bold uppercase tracking-widest text-xs">Zero products currently provisioned.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="totalPages > 1" class="flex justify-center items-center gap-3 mt-10 mb-20">
+        <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1"
+            class="w-10 h-10 rounded-xl bg-white border border-creamDark flex items-center justify-center text-warmGray disabled:opacity-20 hover:bg-cream hover:border-wine/30 transition-all shadow-sm">
+            <i class="ri-arrow-left-s-line"></i>
+        </button>
+        <div class="flex gap-2">
+            <button *ngFor="let p of pages" (click)="goToPage(p)"
+                [class]="p === currentPage ? 'w-10 h-10 rounded-xl bg-wine text-white font-bold shadow-lg shadow-wine/25' : 'w-10 h-10 rounded-xl bg-white border border-creamDark text-warmGray hover:bg-cream shadow-sm'">
+                {{ p }}
+            </button>
+        </div>
+        <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages"
+            class="w-10 h-10 rounded-xl bg-white border border-creamDark flex items-center justify-center text-warmGray disabled:opacity-20 hover:bg-cream hover:border-wine/30 transition-all shadow-sm">
+            <i class="ri-arrow-right-s-line"></i>
+        </button>
+    </div>
+</div>

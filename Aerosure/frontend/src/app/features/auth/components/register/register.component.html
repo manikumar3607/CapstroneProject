@@ -1,0 +1,72 @@
+<div class="min-h-screen flex items-center justify-center relative z-10 p-6 bg-cream">
+    <div class="glass-card max-w-lg w-full p-8">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-wine to-primary mb-4 shadow-[0_4px_20px_rgba(124,45,62,0.3)]">
+                <i class="ri-building-line text-3xl text-white"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-wineDark">Customer Registration</h2>
+            <p class="text-warmGray mt-2">Create your AeroSure corporate account</p>
+        </div>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-5">
+            <div *ngIf="error" class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm text-center">{{ error }}</div>
+            <div *ngIf="success" class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm text-center">Successfully registered! Redirecting to login...</div>
+
+            <div class="grid grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-warmGray mb-2">Username</label>
+                    <div class="relative">
+                        <i class="ri-user-smile-line absolute left-4 top-1/2 -translate-y-1/2 text-warmGray/50"></i>
+                        <input type="text" formControlName="username" class="form-input pl-11"
+                               [ngClass]="{'border-rose-400 ring-1 ring-rose-400': registerForm.get('username')?.invalid && registerForm.get('username')?.touched}" placeholder="Username">
+                    </div>
+                    <div *ngIf="registerForm.get('username')?.invalid && registerForm.get('username')?.touched" class="mt-2 text-[10px] font-bold text-rose-600 uppercase tracking-tighter">Username is required.</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-warmGray mb-2">Password</label>
+                    <div class="relative">
+                        <i class="ri-lock-line absolute left-4 top-1/2 -translate-y-1/2 text-warmGray/50"></i>
+                        <input type="password" formControlName="password" class="form-input pl-11"
+                               [ngClass]="{'border-rose-400 ring-1 ring-rose-400': registerForm.get('password')?.invalid && registerForm.get('password')?.touched}" placeholder="••••••••">
+                    </div>
+                    <div *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" class="mt-2 text-[10px] font-bold text-rose-600 uppercase tracking-tighter">
+                        <span *ngIf="registerForm.get('password')?.errors?.['required']">Password is required.</span>
+                        <span *ngIf="registerForm.get('password')?.errors?.['minlength']">Min 6 characters.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-warmGray mb-2">Company Name</label>
+                <div class="relative">
+                    <i class="ri-bank-line absolute left-4 top-1/2 -translate-y-1/2 text-warmGray/50"></i>
+                    <input type="text" formControlName="companyName" class="form-input pl-11"
+                           [ngClass]="{'border-rose-400 ring-1 ring-rose-400': registerForm.get('companyName')?.invalid && registerForm.get('companyName')?.touched}" placeholder="e.g. Delta Airlines Inc.">
+                </div>
+                <div *ngIf="registerForm.get('companyName')?.invalid && registerForm.get('companyName')?.touched" class="mt-2 text-[10px] font-bold text-rose-600 uppercase tracking-tighter">Company name is required.</div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-warmGray mb-2">Contact Email</label>
+                <div class="relative">
+                    <i class="ri-mail-line absolute left-4 top-1/2 -translate-y-1/2 text-warmGray/50"></i>
+                    <input type="email" formControlName="contactEmail" class="form-input pl-11"
+                           [ngClass]="{'border-rose-400 ring-1 ring-rose-400': registerForm.get('contactEmail')?.invalid && registerForm.get('contactEmail')?.touched}" placeholder="contact@company.com">
+                </div>
+                <div *ngIf="registerForm.get('contactEmail')?.invalid && registerForm.get('contactEmail')?.touched" class="mt-2 text-[10px] font-bold text-rose-600 uppercase tracking-tighter leading-relaxed">
+                    <span *ngIf="registerForm.get('contactEmail')?.errors?.['required']" class="block">Email is required.</span>
+                    <span *ngIf="registerForm.get('contactEmail')?.errors?.['email']" class="block">Invalid email format.</span>
+                </div>
+            </div>
+
+            <button type="submit" [disabled]="registerForm.invalid || success" class="btn-primary w-full py-3 mt-6 disabled:opacity-50 disabled:cursor-not-allowed">
+                Create Account <i class="ri-user-add-line"></i>
+            </button>
+        </form>
+
+        <div class="mt-8 text-center text-warmGray text-sm">
+            Already have an account?
+            <a routerLink="/login" class="text-wine hover:text-wineDark transition-colors font-medium">Back to Login</a>
+        </div>
+    </div>
+</div>

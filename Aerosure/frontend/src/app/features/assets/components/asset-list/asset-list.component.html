@@ -1,0 +1,93 @@
+<div class="glass-premium p-4 md:p-10 animate-fade-in relative min-h-screen overflow-y-auto custom-scrollbar mx-auto max-w-7xl">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-12 border-b border-creamDark pb-8">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-[10px] font-bold uppercase tracking-widest mb-4">
+                Hangar Registry
+            </div>
+            <h2 class="text-4xl font-extrabold text-wineDark tracking-tight">Aerospace Assets</h2>
+            <p class="text-warmGray mt-1">Verified fleet components and valuation records.</p>
+        </div>
+        
+        <div class="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto mt-6 md:mt-0">
+            <div class="relative w-full md:w-80">
+                <i class="ri-search-2-line absolute left-4 top-1/2 -translate-y-1/2 text-warmGray/50"></i>
+                <input type="text" [(ngModel)]="searchTerm" placeholder="Search by Model, Serial or ID..."
+                    class="form-input pl-11 py-2.5 text-sm w-full">
+            </div>
+
+            <button *ngIf="userRole === 'CUSTOMER'" (click)="onAddAsset()" 
+                class="btn-primary w-full md:w-auto px-8 py-3 text-xs uppercase tracking-widest">
+                + Register New Asset
+            </button>
+            <button (click)="goBack()" class="btn-outline px-6 py-2.5 text-xs uppercase tracking-widest w-full md:w-auto">
+                <i class="ri-arrow-left-line mr-2"></i> Back
+            </button>
+        </div>
+    </div>
+
+    <div class="glass-premium rounded-2xl overflow-hidden border border-creamDark shadow-sm mb-12">
+        <div class="overflow-x-auto scrollbar-hide">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-creamDark bg-cream">
+                        <th class="py-5 px-8 text-[10px] font-bold text-warmGray uppercase tracking-widest cursor-pointer hover:text-wine transition-colors" (click)="onSort('id')">
+                             Ref ID <i *ngIf="sortKey === 'id'" [class]="sortDirection === 'asc' ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+                        </th>
+                        <th class="py-5 px-8 text-[10px] font-bold text-warmGray uppercase tracking-widest cursor-pointer hover:text-wine transition-colors" (click)="onSort('model')">
+                            Asset Model <i *ngIf="sortKey === 'model'" [class]="sortDirection === 'asc' ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+                        </th>
+                        <th class="py-5 px-8 text-[10px] font-bold text-warmGray uppercase tracking-widest">Serial Number</th>
+                        <th class="py-5 px-8 text-[10px] font-bold text-warmGray uppercase tracking-widest cursor-pointer hover:text-wine transition-colors" (click)="onSort('value')">
+                            Est. Valuation <i *ngIf="sortKey === 'value'" [class]="sortDirection === 'asc' ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+                        </th>
+                        <th class="py-5 px-8 text-[10px] font-bold text-warmGray uppercase tracking-widest">Manufacturer</th>
+                        <th class="py-5 px-8 text-[10px] font-bold text-warmGray uppercase tracking-widest text-right">MFR Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngIf="isLoading">
+                        <td colspan="6" class="px-8 py-16 text-center">
+                            <i class="ri-loader-4-line text-4xl text-wine animate-spin mb-4 block mx-auto"></i>
+                            <p class="text-[10px] text-warmGray font-black uppercase tracking-widest">Accessing ledger units...</p>
+                        </td>
+                    </tr>
+                    <tr *ngFor="let asset of paginatedAssets" [class.opacity-50]="isLoading" class="border-b border-creamDark/50 hover:bg-cream/60 transition-colors group">
+                        <td class="py-6 px-8 text-sm font-bold text-wineDark font-mono border-l-2 border-transparent group-hover:border-wine transition-all">#{{ asset.id }}</td>
+                        <td class="py-6 px-8">
+                            <div class="text-sm font-bold text-wineDark">{{ asset.model }}</div>
+                            <div class="text-[9px] text-warmGray uppercase tracking-tighter">{{ asset.manufacturer }} Aerospace</div>
+                        </td>
+                        <td class="py-6 px-8 text-sm text-warmGray font-mono">{{ asset.serialNumber }}</td>
+                        <td class="py-6 px-8">
+                             <div class="text-sm font-black text-emerald-700">{{ asset.estimatedValue | currency }}</div>
+                        </td>
+                        <td class="py-6 px-8 text-sm text-warmGray">{{ asset.manufacturer }}</td>
+                        <td class="py-6 px-8 text-sm text-warmGray text-right font-mono">{{ asset.manufacturingYear }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div *ngIf="filteredAssets.length === 0 && !isLoading" class="p-20 text-center bg-white/50">
+                <i class="ri-plane-line text-5xl text-creamDark mb-4 block mx-auto"></i>
+                <p class="text-sm text-warmGray font-medium italic">No assets registered in this sector.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="totalPages > 1" class="flex justify-center items-center gap-3 mt-10 mb-20">
+        <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1"
+            class="w-10 h-10 rounded-xl bg-white border border-creamDark flex items-center justify-center text-warmGray disabled:opacity-20 hover:bg-cream hover:border-wine/30 transition-all shadow-sm">
+            <i class="ri-arrow-left-s-line"></i>
+        </button>
+        <div class="flex gap-2">
+            <button *ngFor="let p of pages" (click)="goToPage(p)"
+                [class]="p === currentPage ? 'w-10 h-10 rounded-xl bg-wine text-white font-bold shadow-lg shadow-wine/25' : 'w-10 h-10 rounded-xl bg-white border border-creamDark text-warmGray hover:bg-cream shadow-sm'">
+                {{ p }}
+            </button>
+        </div>
+        <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages"
+            class="w-10 h-10 rounded-xl bg-white border border-creamDark flex items-center justify-center text-warmGray disabled:opacity-20 hover:bg-cream hover:border-wine/30 transition-all shadow-sm">
+            <i class="ri-arrow-right-s-line"></i>
+        </button>
+    </div>
+</div>

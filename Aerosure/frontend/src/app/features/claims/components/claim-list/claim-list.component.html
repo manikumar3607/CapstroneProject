@@ -1,0 +1,207 @@
+<div class="p-4 md:p-8 animate-fade-in relative z-10 w-full max-w-7xl mx-auto">
+    <div class="mb-8 border-b border-creamDark pb-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold uppercase tracking-widest mb-4">
+                Claims Processing
+            </div>
+            <h2 class="text-4xl font-extrabold text-wineDark tracking-tight">Accident Claims</h2>
+            <p class="text-warmGray mt-2">Manage policyholder claims and damage reports.</p>
+        </div>
+
+        <div class="flex flex-1 md:flex-none w-full md:w-auto gap-3">
+            <div class="relative w-full md:w-64">
+                <i class="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-warmGray/50"></i>
+                <input type="text" [(ngModel)]="searchTerm" placeholder="Search claims..."
+                    class="form-input pl-11 py-2 text-sm w-full">
+            </div>
+            
+            <div class="relative w-full md:w-48">
+                <select [(ngModel)]="statusFilter" 
+                    class="form-input py-2 pl-4 pr-10 text-sm w-full appearance-none">
+                    <option value="">All Statuses</option>
+                    <option value="PENDING_ASSIGNMENT">Pending Assignment</option>
+                    <option value="UNDER_REVIEW">Under Review</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+                <i class="ri-arrow-down-s-line absolute right-3 top-1/2 -translate-y-1/2 text-warmGray/50 pointer-events-none"></i>
+            </div>
+
+            @if (userRole === 'CUSTOMER') {
+            <button (click)="onSubmitClaim()" 
+                class="btn-primary py-2 px-6 text-sm whitespace-nowrap">
+                <i class="ri-add-line mr-2"></i> Submit Claim
+            </button>
+            }
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="glass-premium rounded-2xl overflow-hidden border border-creamDark shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-creamDark bg-cream">
+                        <th class="py-4 px-6 text-[10px] font-bold text-warmGray uppercase tracking-widest cursor-pointer hover:text-wine transition-colors select-none" (click)="onSort('id')">
+                            Claim ID <i *ngIf="sortKey === 'id'" [class]="sortDirection === 'asc' ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+                        </th>
+                        <th class="py-4 px-6 text-[10px] font-bold text-warmGray uppercase tracking-widest">Policy Info</th>
+                        <th class="py-4 px-6 text-[10px] font-bold text-warmGray uppercase tracking-widest">Incident</th>
+                        <th class="py-4 px-6 text-[10px] font-bold text-warmGray uppercase tracking-widest">Document</th>
+                        <th class="py-4 px-6 text-[10px] font-bold text-warmGray uppercase tracking-widest cursor-pointer hover:text-wine transition-colors select-none" (click)="onSort('amount')">
+                            Amount <i *ngIf="sortKey === 'amount'" [class]="sortDirection === 'asc' ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+                        </th>
+                        <th class="py-4 px-6 text-[10px] font-bold text-warmGray uppercase tracking-widest cursor-pointer hover:text-wine transition-colors select-none" (click)="onSort('status')">
+                            Status <i *ngIf="sortKey === 'status'" [class]="sortDirection === 'asc' ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+                        </th>
+                        <th class="py-4 px-6 text-[10px] font-bold text-warmGray uppercase tracking-widest text-right whitespace-nowrap border-l border-creamDark">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="relative">
+                    @if (isLoading) {
+                    <tr>
+                        <td colspan="6" class="text-center py-12">
+                            <i class="ri-loader-4-line text-3xl animate-spin text-wine"></i>
+                        </td>
+                    </tr>
+                    }
+                    @for (claim of paginatedClaims; track claim.id) {
+                    <tr class="border-b border-creamDark/50 hover:bg-cream/60 transition-colors group">
+                        <td class="py-4 px-6 text-sm font-medium text-wineDark">#{{ claim.id }}</td>
+                        <td class="py-4 px-6">
+                                <div class="flex flex-col">
+                                    <span class="text-xs text-warmGray font-medium tracking-wide">Policy #{{ claim.policy?.id }}</span>
+                                    <span class="text-[10px] text-warmGray/60 uppercase mt-1">{{ claim.policy?.aerospaceAsset?.model }}</span>
+                                </div>
+                        </td>
+                        <!-- Incident description -->
+                        <td class="py-4 px-6 max-w-xs">
+                            <p class="text-[11px] text-warmGray line-clamp-2">{{ claim.incidentDescription || '—' }}</p>
+                            @if (claim.aiVerdict) {
+                            <div class="mt-2 text-[10px] p-2 rounded-lg border leading-relaxed"
+                                 [ngClass]="claim.aiVerdict.includes('APPROVED') ? 'text-emerald-700 border-emerald-200 bg-emerald-50' : 'text-rose-700 border-rose-200 bg-rose-50'">
+                                <i class="ri-robot-line mr-1"></i> <span class="font-medium font-mono text-[9px]">{{ claim.aiVerdict }}</span>
+                            </div>
+                            }
+                        </td>
+                        <!-- Document viewer -->
+                        <td class="py-4 px-6">
+                            @if (claim.documentOriginalName) {
+                            <div class="flex items-center gap-2">
+                                <a (click)="onDownloadDocument(claim.id, claim.documentOriginalName)" 
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all cursor-pointer">
+                                    <i class="ri-file-download-line"></i>
+                                    {{ claim.documentOriginalName }}
+                                </a>
+                                @if (userRole === 'CLAIMS_OFFICER' && claim.status === 'UNDER_REVIEW') {
+                                <button (click)="onIndexForAI(claim)" 
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold hover:bg-amber-600 hover:text-white hover:border-amber-600 transition-all cursor-pointer">
+                                    <i class="ri-lightbulb-line"></i>
+                                    Index for AI
+                                </button>
+                                <button (click)="onAIVerify(claim)" 
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-700 text-[10px] font-bold hover:bg-purple-600 hover:text-white hover:border-purple-600 transition-all cursor-pointer">
+                                    <i class="ri-robot-2-line"></i>
+                                    AI Verify
+                                </button>
+                                }
+                            </div>
+                            } @else {
+                            <span class="text-[10px] text-warmGray/50 italic">No document</span>
+                            }
+                        </td>
+                        <td class="py-4 px-6">
+                            <div class="flex flex-col">
+                                <span class="font-bold whitespace-nowrap" [ngClass]="claim.status === 'APPROVED' ? 'text-emerald-700' : 'text-amber-700'">
+                                    {{ (claim.status === 'APPROVED' ? claim.approvedPayoutAmount : claim.claimAmount) | currency }}
+                                </span>
+                                @if (claim.status === 'APPROVED') {
+                                <span class="text-[9px] text-warmGray/60 font-medium tracking-wide mt-1">
+                                    Requested: {{ claim.claimAmount | currency }}
+                                </span>
+                                }
+                            </div>
+                        </td>
+                        <td class="py-4 px-6">
+                             <div class="flex flex-col gap-2">
+                                <span class="text-[9px] font-black tracking-widest uppercase px-3 py-1.5 rounded-full w-fit border"
+                                    [ngClass]="{
+                                        'bg-blue-50 border-blue-200 text-blue-700': claim.status === 'UNDER_REVIEW',
+                                        'bg-emerald-50 border-emerald-200 text-emerald-700': claim.status === 'APPROVED',
+                                        'bg-amber-50 border-amber-200 text-amber-700': claim.status === 'PENDING_ASSIGNMENT',
+                                        'bg-rose-50 border-rose-200 text-rose-700': claim.status === 'REJECTED'
+                                    }">
+                                    {{ claim.status.replace('_', ' ') }}
+                                </span>
+                                @if (claim.assignedClaimsOfficer) {
+                                <div class="text-[10px] font-medium text-warmGray">
+                                    <i class="ri-shield-user-line mr-1 text-wine"></i>
+                                    {{ claim.assignedClaimsOfficer.username }}
+                                </div>
+                                }
+                            </div>
+                        </td>
+                        <td class="py-4 px-6 text-right border-l border-creamDark align-middle">
+                             <div class="flex justify-end gap-2 items-center">
+                                @if (userRole === 'ADMIN' && claim.status === 'PENDING_ASSIGNMENT') {
+                                <div class="relative">
+                                    <select (change)="onAssignOfficer(claim.id, $event)" 
+                                            class="bg-cream border border-creamDark text-warmGray text-[10px] font-bold rounded-lg px-3 py-1.5 focus:border-wine outline-none appearance-none pr-8">
+                                        <option value="">Assign Officer</option>
+                                        @for (u of officers; track u.id) {
+                                        <option [value]="u.id">{{ u.username }}</option>
+                                        }
+                                    </select>
+                                    <i class="ri-user-add-line absolute right-2 top-1/2 -translate-y-1/2 text-wine pointer-events-none"></i>
+                                </div>
+                                }
+
+                                @if (userRole === 'CLAIMS_OFFICER' && claim.status === 'UNDER_REVIEW') {
+                                <button (click)="onApprove(claim.id)" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase tracking-widest hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-all">Approve</button>
+                                <button (click)="onReject(claim.id)" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold uppercase tracking-widest hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all">Reject</button>
+                                }
+
+                                @if (claim.status === 'APPROVED') {
+                                <span class="text-emerald-700 font-bold text-[10px] uppercase tracking-widest"><i class="ri-check-double-line mr-1"></i>Approved</span>
+                                }
+                                @if (claim.status === 'REJECTED') {
+                                <span class="text-rose-700 font-bold text-[10px] uppercase tracking-widest"><i class="ri-close-circle-line mr-1"></i>Rejected</span>
+                                }
+                             </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            
+            <div *ngIf="filteredClaims.length === 0 && !isLoading" class="p-16 text-center border-t border-creamDark bg-cream/50">
+                <div class="w-16 h-16 rounded-full bg-creamDark flex items-center justify-center mx-auto mb-4 border border-creamDark">
+                    <i class="ri-inbox-line text-2xl text-warmGray/50"></i>
+                </div>
+                <h3 class="text-wineDark font-bold text-lg mb-1">No claims found</h3>
+                <p class="text-warmGray text-sm">There are currently no claims matching your filters.</p>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div *ngIf="totalPages > 1" class="px-6 py-4 border-t border-creamDark bg-cream/50 flex justify-between items-center text-sm">
+            <span class="text-warmGray">Total <span class="text-wineDark font-medium">{{ filteredClaims.length }}</span> claims</span>
+             <div class="flex items-center gap-2">
+                <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1"
+                    class="w-8 h-8 rounded-full border border-creamDark flex items-center justify-center text-warmGray hover:bg-cream hover:text-wine transition-all disabled:opacity-30">
+                    <i class="ri-arrow-left-s-line text-lg"></i>
+                </button>
+                <div class="flex gap-1">
+                    <button *ngFor="let p of pages" (click)="goToPage(p)"
+                        [class]="p === currentPage ? 'w-8 h-8 rounded-full bg-wine flex items-center justify-center text-white shadow-lg shadow-wine/25 text-xs font-bold' : 'w-8 h-8 rounded-full border border-creamDark flex items-center justify-center text-warmGray hover:bg-cream hover:text-wine transition-all text-xs'">
+                        {{ p }}
+                    </button>
+                </div>
+                <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages"
+                    class="w-8 h-8 rounded-full border border-creamDark flex items-center justify-center text-warmGray hover:bg-cream hover:text-wine transition-all disabled:opacity-30">
+                    <i class="ri-arrow-right-s-line text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

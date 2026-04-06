@@ -1,0 +1,101 @@
+<div class="min-h-screen bg-cream text-wineDark selection:bg-wine/20">
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-xl border-b border-creamDark shadow-sm">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-10 h-10 bg-gradient-to-br from-wine to-primary rounded-xl flex items-center justify-center shadow-lg shadow-wine/20">
+          <i class="ri-shield-flash-line text-2xl text-white"></i>
+        </div>
+        <span class="text-2xl font-bold tracking-tight text-wineDark">Aerosure</span>
+      </div>
+      
+      <div class="flex items-center gap-6">
+        <a routerLink="/login" class="text-sm font-medium text-warmGray hover:text-wine transition-colors">Login</a>
+        <a routerLink="/register" class="px-5 py-2.5 bg-wine text-white rounded-full text-sm font-bold hover:bg-wineDark transition-all active:scale-95 shadow-lg shadow-wine/20">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="relative pt-32 md:pt-48 pb-20 md:pb-32 overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(124,45,62,0.08),transparent_50%)]"></div>
+    <div class="max-w-7xl mx-auto px-6 text-center relative z-10">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-wine/10 border border-wine/20 text-wine text-xs font-bold uppercase tracking-widest mb-8 animate-fade-in">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-wine opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-wine"></span>
+        </span>
+        Next-Gen Aviation Protection
+      </div>
+      
+      <h1 class="text-6xl md:text-8xl font-extrabold tracking-tighter mb-8 leading-[1.1] text-wineDark">
+        Secure the <span class="text-gradient">Skies</span>,<br>
+        Empower your <span class="text-gradient">Fleet</span>.
+      </h1>
+      
+      <p class="max-w-2xl mx-auto text-xl text-warmGray mb-12 leading-relaxed">
+        The most advanced insurance platform for the aerospace industry. Real-time underwriting, instant claims processing, and blockchain-backed security.
+      </p>
+      
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a routerLink="/register" class="w-full sm:w-auto px-8 py-4 bg-wine rounded-2xl text-lg font-bold text-white hover:bg-wineDark transition-all shadow-xl shadow-wine/25 active:scale-95">
+          Join Aerosure
+        </a>
+        <a routerLink="/login" class="w-full sm:w-auto px-8 py-4 bg-wineDark/5 border border-creamDark rounded-2xl text-lg font-bold text-wineDark hover:bg-creamDark/50 transition-all active:scale-95">
+          Contact Sales
+        </a>
+      </div>
+    </div>
+
+    <!-- Decorative Background Asset -->
+    <div class="mt-24 relative max-w-5xl mx-auto px-6">
+      <div class="absolute -inset-1 blur-2xl bg-gradient-to-r from-wine/10 to-primary/10 opacity-50"></div>
+      <div class="relative bg-white border border-creamDark rounded-3xl overflow-hidden shadow-2xl">
+         <div class="flex items-center gap-2 p-4 bg-cream border-b border-creamDark">
+            <div class="flex gap-1.5">
+              <div class="w-3 h-3 rounded-full bg-rose-300"></div>
+              <div class="w-3 h-3 rounded-full bg-amber-300"></div>
+              <div class="w-3 h-3 rounded-full bg-emerald-300"></div>
+            </div>
+         </div>
+         <div class="p-8 aspect-[16/9] flex items-center justify-center bg-[url('https://images.unsplash.com/photo-1544015759-137f6032c941?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center">
+            <div class="backdrop-blur-md bg-white/80 p-6 rounded-2xl border border-creamDark max-w-sm text-left shadow-lg">
+               <h4 class="text-lg font-bold text-wineDark mb-2">Instant Underwriting</h4>
+               <p class="text-sm text-warmGray">Policy approved in 2.4 seconds for Gulfstream G650ER.</p>
+            </div>
+         </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Features -->
+  <section class="py-32 bg-white/50">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div *ngFor="let feature of features" class="group p-8 rounded-3xl bg-white border border-creamDark hover:border-wine/30 transition-all duration-500 hover:-translate-y-2 shadow-sm hover:shadow-lg">
+          <div class="w-14 h-14 bg-wine/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-wine transition-colors">
+            <i [class]="feature.icon + ' text-2xl text-wine group-hover:text-white'"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-wineDark mb-4">{{ feature.title }}</h3>
+          <p class="text-warmGray leading-relaxed">{{ feature.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 border-t border-creamDark bg-white">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8 text-warmGray text-sm">
+      <div class="flex items-center gap-2 opacity-50">
+        <i class="ri-shield-flash-line text-lg"></i>
+        <span class="font-bold tracking-tight">Aerosure</span>
+      </div>
+      <div>&copy; 2026 Aerosure Insurance Technologies. All rights reserved.</div>
+      <div class="flex gap-8">
+        <a href="#" class="hover:text-wine transition-colors">Privacy</a>
+        <a href="#" class="hover:text-wine transition-colors">Terms</a>
+        <a href="#" class="hover:text-wine transition-colors">Security</a>
+      </div>
+    </div>
+  </footer>
+</div>

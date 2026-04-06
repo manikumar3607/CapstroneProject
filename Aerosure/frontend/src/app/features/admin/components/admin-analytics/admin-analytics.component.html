@@ -1,0 +1,160 @@
+<div class="glass-premium p-4 md:p-10 animate-fade-in relative min-h-screen overflow-y-auto custom-scrollbar">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-12 border-b border-creamDark pb-8">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-[10px] font-bold uppercase tracking-widest mb-4">
+                Global Intelligence
+            </div>
+            <h2 class="text-4xl font-extrabold text-wineDark tracking-tight">Analytics Console</h2>
+            <p class="text-warmGray mt-1">Holistic performance metrics of the Aerosure ecosystem.</p>
+        </div>
+        <button (click)="goBack()" class="btn-outline px-6 py-2.5 text-xs uppercase tracking-widest mt-6 md:mt-0">
+            <i class="ri-arrow-left-line mr-2"></i> Dashboard
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+        <div class="glass-premium p-6 border-l-4 border-l-blue-500">
+            <h3 class="text-[10px] font-bold text-warmGray uppercase tracking-widest mb-2">Total Policies</h3>
+            <div class="text-3xl font-black text-wineDark">{{ totalPolicies }}</div>
+            <div class="mt-2 text-[10px] text-blue-600 font-bold uppercase tracking-tighter italic">Live Ledger</div>
+        </div>
+        <div class="glass-premium p-6 border-l-4 border-l-emerald-500">
+            <h3 class="text-[10px] font-bold text-warmGray uppercase tracking-widest mb-2">Portfolio Value</h3>
+            <div class="text-3xl font-black text-wineDark">{{ totalPortfolioValue | currency:'USD':'symbol':'1.0-0' }}</div>
+            <div class="mt-2 text-[10px] text-emerald-600 font-bold uppercase tracking-tighter italic">Risk Exposure</div>
+        </div>
+        <div class="glass-premium p-6 border-l-4 border-l-amber-500">
+            <h3 class="text-[10px] font-bold text-warmGray uppercase tracking-widest mb-2">Total Premiums</h3>
+            <div class="text-3xl font-black text-wineDark">{{ totalPremium | currency:'USD':'symbol':'1.0-0' }}</div>
+            <div class="mt-2 text-[10px] text-amber-600 font-bold uppercase tracking-tighter italic">Revenue Flow</div>
+        </div>
+        <div class="glass-premium p-6 border-l-4 border-l-rose-500">
+            <h3 class="text-[10px] font-bold text-warmGray uppercase tracking-widest mb-2">Total Claims Paid</h3>
+            <div class="text-3xl font-black text-wineDark">{{ totalClaimAmount | currency:'USD':'symbol':'1.0-0' }}</div>
+            <div class="mt-2 text-[10px] text-rose-600 font-bold uppercase tracking-tighter italic">Loss Distribution</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-10">
+        <div class="glass-premium p-6 md:p-8">
+            <h2 class="text-xl font-bold mb-8 text-wineDark flex items-center gap-3">
+                <i class="ri-shield-user-line text-wine"></i> Policy State Distribution
+            </h2>
+            <div class="space-y-8">
+                <div>
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-[10px] font-bold text-warmGray uppercase tracking-widest">Active Contracts</span>
+                        <span class="text-sm font-bold text-emerald-600">{{ activePolicies }}</span>
+                    </div>
+                    <div class="h-2 w-full bg-creamDark rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-500 rounded-full" [style.width]="policyBarWidth(activePolicies)"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-[10px] font-bold text-warmGray uppercase tracking-widest">Under Review</span>
+                        <span class="text-sm font-bold text-blue-600">{{ underReviewPolicies }}</span>
+                    </div>
+                    <div class="h-2 w-full bg-creamDark rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-500 rounded-full" [style.width]="policyBarWidth(underReviewPolicies)"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-[10px] font-bold text-warmGray uppercase tracking-widest">Pending Assignment</span>
+                        <span class="text-sm font-bold text-amber-600">{{ pendingAssignmentPolicies }}</span>
+                    </div>
+                    <div class="h-2 w-full bg-creamDark rounded-full overflow-hidden">
+                        <div class="h-full bg-amber-500 rounded-full" [style.width]="policyBarWidth(pendingAssignmentPolicies)"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-premium p-6 md:p-8">
+            <h2 class="text-xl font-bold mb-8 text-wineDark flex items-center gap-3">
+                <i class="ri-heart-pulse-line text-rose-500"></i> Claims Health Metrics
+            </h2>
+            <div class="space-y-8">
+                <div>
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-[10px] font-bold text-warmGray uppercase tracking-widest">Payouts Authorized</span>
+                        <span class="text-sm font-bold text-emerald-600">{{ approvedClaims }}</span>
+                    </div>
+                    <div class="h-2 w-full bg-creamDark rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-500 rounded-full" [style.width]="claimBarWidth(approvedClaims)"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-[10px] font-bold text-warmGray uppercase tracking-widest">In Investigation</span>
+                        <span class="text-sm font-bold text-blue-600">{{ underReviewClaims }}</span>
+                    </div>
+                    <div class="h-2 w-full bg-creamDark rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-500 rounded-full" [style.width]="claimBarWidth(underReviewClaims)"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-[10px] font-bold text-warmGray uppercase tracking-widest">System Rejected</span>
+                        <span class="text-sm font-bold text-rose-600">{{ rejectedClaims }}</span>
+                    </div>
+                    <div class="h-2 w-full bg-creamDark rounded-full overflow-hidden">
+                        <div class="h-full bg-rose-500 rounded-full" [style.width]="claimBarWidth(rejectedClaims)"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 mb-20">
+        <div class="lg:col-span-2 glass-premium p-6 md:p-8">
+            <h2 class="text-xl font-bold mb-8 text-wineDark">System User Distribution</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center group">
+                    <div class="w-16 h-16 rounded-2xl bg-wine/10 border border-wine/20 mx-auto flex items-center justify-center mb-4 group-hover:bg-wine group-hover:text-white group-hover:border-wine transition-all duration-500">
+                        <i class="ri-admin-line text-2xl text-wine group-hover:text-white"></i>
+                    </div>
+                    <div class="text-2xl font-black text-wineDark">{{ adminCount }}</div>
+                    <p class="text-[9px] font-bold text-warmGray uppercase tracking-widest">Admins</p>
+                </div>
+                <div class="text-center group">
+                    <div class="w-16 h-16 rounded-2xl bg-secondary/10 border border-secondary/20 mx-auto flex items-center justify-center mb-4 group-hover:bg-secondary group-hover:text-white group-hover:border-secondary transition-all duration-500">
+                        <i class="ri-user-star-line text-2xl text-secondary group-hover:text-white"></i>
+                    </div>
+                    <div class="text-2xl font-black text-wineDark">{{ underwriterCount }}</div>
+                    <p class="text-[9px] font-bold text-warmGray uppercase tracking-widest">Underwriters</p>
+                </div>
+                <div class="text-center group">
+                    <div class="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 mx-auto flex items-center justify-center mb-4 group-hover:bg-emerald-500 group-hover:text-white group-hover:border-emerald-500 transition-all duration-500">
+                        <i class="ri-service-line text-2xl text-emerald-600 group-hover:text-white"></i>
+                    </div>
+                    <div class="text-2xl font-black text-wineDark">{{ claimsOfficerCount }}</div>
+                    <p class="text-[9px] font-bold text-warmGray uppercase tracking-widest">Officers</p>
+                </div>
+                <div class="text-center group">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-200 mx-auto flex items-center justify-center mb-4 group-hover:bg-indigo-500 group-hover:text-white group-hover:border-indigo-500 transition-all duration-500">
+                        <i class="ri-group-line text-2xl text-indigo-600 group-hover:text-white"></i>
+                    </div>
+                    <div class="text-2xl font-black text-wineDark">{{ customerCount }}</div>
+                    <p class="text-[9px] font-bold text-warmGray uppercase tracking-widest">Customers</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-premium p-6 md:p-8 flex flex-col justify-center">
+            <h3 class="text-sm font-bold text-warmGray uppercase tracking-widest mb-10 text-center">Marketplace Status</h3>
+            <div class="flex justify-around items-center">
+                <div class="text-center">
+                    <div class="text-5xl font-black text-emerald-600">{{ activeProducts }}</div>
+                    <div class="text-[9px] font-bold text-warmGray uppercase tracking-widest mt-2">Active</div>
+                </div>
+                <div class="w-px h-16 bg-creamDark"></div>
+                <div class="text-center">
+                    <div class="text-5xl font-black text-rose-500">{{ inactiveProducts }}</div>
+                    <div class="text-[9px] font-bold text-warmGray uppercase tracking-widest mt-2">Paused</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

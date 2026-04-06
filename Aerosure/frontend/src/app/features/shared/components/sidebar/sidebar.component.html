@@ -1,0 +1,111 @@
+<div class="h-full flex flex-col pt-6 pb-4 bg-wineDark border-r border-wine/20 shadow-xl">
+
+    <div class="px-8 pb-8 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-secondary to-accent flex items-center justify-center shadow-lg shadow-secondary/30">
+                <i class="ri-shield-flash-line text-wineDark text-xl"></i>
+            </div>
+            <span class="text-2xl font-bold tracking-tight text-cream">AeroSure</span>
+        </div>
+        <!-- Mobile close button -->
+        <button (click)="closeSidebar.emit()" class="md:hidden text-cream/50 hover:text-white transition-colors">
+            <i class="ri-close-line text-2xl"></i>
+        </button>
+    </div>
+
+    <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
+        <!-- Common Dashboard Link -->
+        <a routerLink="/dashboard" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary"
+            [routerLinkActiveOptions]="{exact: true}" (click)="closeSidebar.emit()"
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+            <i class="ri-dashboard-3-line text-lg"></i> Dashboard
+        </a>
+
+        <!-- Admin Links -->
+        <ng-container *ngIf="role === 'ADMIN'">
+            <div class="pt-4 pb-2 px-4 text-xs font-semibold text-cream/30 uppercase tracking-wider">Administration</div>
+            <a routerLink="/policy-products" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-price-tag-3-line text-lg"></i> Products
+            </a>
+            <a routerLink="/reinsurance" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-shield-cross-line text-lg"></i> Reinsurance
+            </a>
+            <a routerLink="/users" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-team-line text-lg"></i> Users
+            </a>
+            <a routerLink="/analytics" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-bar-chart-2-line text-lg"></i> Analytics
+            </a>
+
+            <div class="pt-4 pb-2 px-4 text-xs font-semibold text-cream/30 uppercase tracking-wider">Global Overview</div>
+            <a routerLink="/assets" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-flight-takeoff-line text-lg"></i> All Assets
+            </a>
+            <a routerLink="/policies" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-shield-check-line text-lg"></i> All Policies
+            </a>
+            <a routerLink="/claims" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-file-damage-line text-lg"></i> All Claims
+            </a>
+        </ng-container>
+
+        <!-- Customer Links -->
+        <ng-container *ngIf="role === 'CUSTOMER'">
+            <div class="pt-4 pb-2 px-4 text-xs font-semibold text-cream/30 uppercase tracking-wider">Portfolio</div>
+            <a routerLink="/assets" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-flight-takeoff-line text-lg"></i> My Assets
+            </a>
+            <a routerLink="/policies" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-shield-check-line text-lg"></i> Insurance Policies
+            </a>
+            <a routerLink="/claims" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-file-damage-line text-lg"></i> Claims History
+            </a>
+        </ng-container>
+
+        <!-- Underwriter Links -->
+        <ng-container *ngIf="role === 'UNDERWRITER'">
+            <div class="pt-4 pb-2 px-4 text-xs font-semibold text-cream/30 uppercase tracking-wider">Workflow</div>
+            <a routerLink="/policies" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-folder-shield-2-line text-lg"></i> Policy Approvals
+            </a>
+        </ng-container>
+
+        <!-- Claims Officer Links -->
+        <ng-container *ngIf="role === 'CLAIMS_OFFICER'">
+            <div class="pt-4 pb-2 px-4 text-xs font-semibold text-cream/30 uppercase tracking-wider">Workflow</div>
+            <a routerLink="/claims" routerLinkActive="bg-white/10 text-secondary border-l-2 border-secondary" (click)="closeSidebar.emit()"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-cream/60 hover:text-cream hover:bg-white/5 transition-all font-medium border-l-2 border-transparent">
+                <i class="ri-task-line text-lg"></i> Claim Approvals
+            </a>
+        </ng-container>
+
+    </nav>
+
+    <!-- User Profile & Logout -->
+    <div class="px-4 mt-auto">
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-white/10 transition-colors group"
+            (click)="logout()">
+            <div class="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center text-secondary border border-secondary/30">
+                <i class="ri-user-line"></i>
+            </div>
+            <div class="flex-1 overflow-hidden">
+                <div class="text-sm font-semibold truncate text-cream">{{ username }}</div>
+                <div class="text-[10px] text-cream/40 uppercase tracking-wider font-bold">{{ role }}</div>
+            </div>
+            <i class="ri-logout-box-r-line text-cream/40 group-hover:text-rose-400 transition-colors pr-2"></i>
+        </div>
+    </div>
+
+</div>

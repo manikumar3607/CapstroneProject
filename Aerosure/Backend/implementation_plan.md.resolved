@@ -1,0 +1,60 @@
+# AeroSure Implementation Plan
+
+## Goal Description
+Build a simplified Spring Boot 3 backend project called "AeroSure" – Aerospace Insurance Management System. The project uses Java 17, Spring Security (JWT), Spring Data JPA, H2 database, and Maven, following a clean, layered architecture. The focus is on a working minimal implementation, skipping complex infrastructure like DTOs, global exception handling, pagination, and audit logging.
+
+## Proposed Changes
+
+### Configuration and Build
+- [NEW] `pom.xml`: Include dependencies for Spring Boot Web, Data JPA, Security, H2, Lombok, and JWT (io.jsonwebtoken).
+- [NEW] `src/main/resources/application.properties`: Configure H2 memory database, H2 console, JPA settings, JWT secret, and port.
+
+### Security and Config
+- [NEW] `com.aerosure.security.JwtUtil`: Utility class for generating and validating JWT tokens.
+- [NEW] `com.aerosure.security.MyUserService`: Spring Security `UserDetailsService` implementation for loading users.
+- [NEW] `com.aerosure.filter.JwtAuthFilter`: Filter to extract JWT from headers and set security context.
+- [NEW] `com.aerosure.config.SecurityConfig`: Configure security filter chain, BCrypt encoder, enable method-level security (`@EnableMethodSecurity`), and allow public access to `/auth/register`, `/auth/login`, and H2 console.
+
+### Entities & Repositories
+The following entities and their JPA relationships will be implemented:
+- [NEW] `User`: `role` enum (ADMIN, CUSTOMER, UNDERWRITER, CLAIMS_OFFICER).
+- [NEW] `Customer`: `OneToOne` with `User`.
+- [NEW] `AerospaceAsset`: `ManyToOne` with `Customer`.
+- [NEW] `PolicyProduct`: Represents templates.
+- [NEW] `Policy`: `ManyToOne` with `PolicyProduct`, `ManyToOne` with `AerospaceAsset`, `ManyToOne` with `User` (`approvedBy`).
+- [NEW] `Claim`: `ManyToOne` with `Policy`, `ManyToOne` with `User` (`reviewedBy`).
+- [NEW] `Reinsurance`: `OneToOne` with `Policy`.
+- Spring Data JPA repositories will be created for each entity.
+
+### Services (Business Logic)
+Controllers will be thin and logic minimal, existing inside services.
+- [NEW] `UserService`: For internal user creation (ADMIN creating UNDERWRITER/CLAIMS_OFFICER).
+- [NEW] `AuthService`: Handle user login (JWT generation) and registration.
+- [NEW] `CustomerService`: Handle company profile management.
+- [NEW] `AssetService`: Register aerospace assets.
+- [NEW] `PolicyProductService`: Manage template policy products by ADMIN.
+- [NEW] `PolicyService`: Will handle fetching policy product and asset, calculating risk score, calculating premium, creating policy with status PENDING, and underwriter approval.
+- [NEW] `ClaimService`: Submit claims and officer approvals.
+- [NEW] `ReinsuranceService`: Manage risk sharing with external reinsurers.
+
+### Controllers
+REST APIs protected with method-level security `@PreAuthorize("hasRole('...')")`.
+- [NEW] `AuthController`: `/auth/register` (Customer only, self-registration) & `/auth/login`.
+- [NEW] `UserController`: Internal users management (`UserService`).
+- [NEW] `CustomerController`: Profiles.
+- [NEW] `AssetController`: Register/fetch assets.
+- [NEW] `PolicyProductController`: Base policy products.
+- [NEW] `PolicyController`: Apply, list, verify policies.
+- [NEW] `ClaimController`: Submit, review, and list claims.
+- [NEW] `ReinsuranceController`: Add reinsurance records.
+
+## Verification Plan
+### Automated Tests
+- Run `mvn clean install` to ensure code compiles and context loads properly.
+- Verify Spring Boot runs without errors.
+
+### Manual Verification
+1. Access `http://localhost:8080/h2-console` to verify database schema.
+2. Hit `POST /auth/register` and `POST /auth/login` to obtain an authentication token for a new CUSTOMER.
+3. Access protected endpoints using the token.
+4. Try to access an ADMIN-only endpoint as a CUSTOMER to confirm access is denied with 403 Forbidden.

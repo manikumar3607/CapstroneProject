@@ -1,0 +1,110 @@
+<div class="glass-premium p-4 md:p-10 animate-fade-in relative min-h-screen">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 border-b border-creamDark pb-8 gap-4">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-widest mb-4">
+                Capital Markets
+            </div>
+            <h2 class="text-4xl font-extrabold text-wineDark tracking-tight">Reinsurance Treaty Ledger</h2>
+            <p class="text-warmGray mt-1">Manage secondary risk distribution and reinsurer treaty shares.</p>
+        </div>
+        <button (click)="openModal()" class="btn-primary w-full md:w-auto px-8 py-3 text-xs uppercase tracking-widest flex justify-center items-center gap-2">
+            <i class="ri-add-line"></i> New Treaty
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+        <div *ngFor="let record of reinsurances" class="glass-premium p-6 group hover:border-emerald-400 transition-all duration-500">
+            <div class="flex justify-between items-start mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-200 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-all duration-500">
+                    <i class="ri-exchange-funds-line text-xl"></i>
+                </div>
+                <div class="text-[10px] font-bold text-warmGray uppercase tracking-widest">Policy #{{ record.policy?.id }}</div>
+            </div>
+            
+            <h3 class="text-xl font-bold text-wineDark mb-2">{{ record.reinsurerName }}</h3>
+            
+            <div class="space-y-4 pt-4 border-t border-creamDark">
+                <div class="flex justify-between text-sm">
+                    <span class="text-warmGray">Treaty Share</span>
+                    <span class="text-emerald-700 font-bold">{{ record.sharePercentage }}%</span>
+                </div>
+                <div class="w-full h-1.5 bg-creamDark rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full" [style.width.%]="record.sharePercentage"></div>
+                </div>
+                <div class="flex justify-between items-center pt-2">
+                    <span class="text-[9px] font-black text-warmGray/60 uppercase tracking-tighter">Status</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold uppercase">Active Recovery</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="reinsurances.length === 0" class="glass-premium p-20 text-center">
+        <i class="ri-shield-flash-line text-6xl text-creamDark mb-6 block"></i>
+        <p class="text-warmGray font-medium italic text-lg mb-8">No reinsurance treaties currently active.</p>
+        <button (click)="openModal()" class="btn-outline px-10 py-4">Initialize First Treaty</button>
+    </div>
+</div>
+
+<!-- New Treaty Modal -->
+<div *ngIf="showModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-wineDark/60 backdrop-blur-xl" (click)="closeModal()"></div>
+    <div class="relative w-full max-w-2xl glass-premium p-8 animate-slide-up border border-creamDark shadow-2xl">
+        <div class="flex justify-between items-center mb-8 border-b border-creamDark pb-6">
+            <div>
+                <h3 class="text-2xl font-bold text-wineDark tracking-tight">Formulate Treaty</h3>
+                <p class="text-warmGray text-sm mt-1">Assign secondary market risk distribution</p>
+            </div>
+            <button type="button" (click)="closeModal()" class="w-10 h-10 rounded-full bg-cream border border-creamDark hover:bg-creamDark/50 flex items-center justify-center text-warmGray transition-colors">
+                <i class="ri-close-line text-xl"></i>
+            </button>
+        </div>
+
+        <form (ngSubmit)="createTreaty()" class="space-y-6">
+            <div>
+                <label class="block text-[10px] font-bold text-warmGray uppercase tracking-widest mb-2">Target Policy</label>
+                <div class="relative">
+                    <select [(ngModel)]="newTreaty.policyId" name="policyId" required class="form-input w-full appearance-none">
+                        <option [ngValue]="0" disabled>Select an Active Policy</option>
+                        <option *ngFor="let policy of availablePolicies" [ngValue]="policy.id">
+                            Policy #{{ policy.id }} - Asset: {{ policy.aerospaceAsset?.serialNumber }} ({{ policy.status }})
+                        </option>
+                    </select>
+                    <i class="ri-arrow-down-s-line absolute right-4 top-1/2 -translate-y-1/2 text-warmGray/50 pointer-events-none"></i>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-[10px] font-bold text-warmGray uppercase tracking-widest mb-2">Reinsurer Entity</label>
+                    <div class="relative">
+                        <i class="ri-bank-line absolute left-4 top-1/2 -translate-y-1/2 text-warmGray/50"></i>
+                        <input type="text" [(ngModel)]="newTreaty.reinsurerName" name="reinsurerName" required placeholder="e.g. Swiss Re"
+                               class="form-input pl-12">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-warmGray uppercase tracking-widest mb-2">Treaty Share</label>
+                    <div class="relative">
+                        <i class="ri-percent-line absolute left-4 top-1/2 -translate-y-1/2 text-warmGray/50"></i>
+                        <input type="number" [(ngModel)]="newTreaty.sharePercentage" name="sharePercentage" required min="1" max="100"
+                               class="form-input pl-12">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center">
+                <span class="text-xs text-emerald-700 font-medium">Risk Offload Preview:</span>
+                <span class="text-sm font-bold text-wineDark">{{ newTreaty.sharePercentage || 0 }}% offload</span>
+            </div>
+
+            <div class="flex justify-end gap-4 pt-6 mt-8 border-t border-creamDark">
+                <button type="button" (click)="closeModal()" class="px-6 py-3 rounded-xl hover:bg-cream text-warmGray text-sm font-medium transition-colors">Cancel</button>
+                <button type="submit" [disabled]="!newTreaty.policyId || !newTreaty.reinsurerName || !newTreaty.sharePercentage"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-8 py-3 text-sm font-bold shadow-lg shadow-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                    Execute Treaty
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cream text-warmGray font-sans overflow-hidden;
+    background-image: 
+        radial-gradient(circle at 15% 50%, rgba(139, 34, 82, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 85% 30%, rgba(201, 168, 124, 0.04) 0%, transparent 50%);
+  }
+}
+
+@layer components {
+  /* Cards */
+  .glass-card {
+    @apply bg-white border border-creamDark rounded-2xl shadow-sm;
+  }
+  
+  /* Buttons */
+  .btn-primary {
+    @apply px-4 py-2 bg-gradient-to-r from-wine to-primary text-white font-semibold rounded-lg shadow-[0_4px_15px_rgba(124,45,62,0.25)] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(124,45,62,0.35)] transition-all duration-300 flex items-center justify-center gap-2;
+  }
+  
+  .btn-outline {
+    @apply px-4 py-2 bg-transparent border border-creamDark text-warmGray hover:text-wine hover:bg-cream hover:border-wine/30 font-semibold rounded-lg transition-all duration-300 flex items-center justify-center gap-2;
+  }
+  
+  /* Form Inputs */
+  .form-input {
+    @apply w-full bg-white border border-creamDark rounded-xl px-4 py-3 text-warmGray placeholder-warmGray/50 focus:outline-none focus:border-wine focus:ring-1 focus:ring-wine/30 transition-all duration-300;
+  }
+  
+  /* Premium Panels */
+  .glass-premium {
+    @apply bg-white border border-creamDark rounded-3xl;
+    box-shadow: 0 4px 24px -4px rgba(92, 26, 42, 0.06), 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-wine via-primary to-secondary;
+  }
+
+  /* Status Badges */
+  .badge-active {
+    @apply px-4 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-bold tracking-widest uppercase;
+  }
+  
+  .badge-pending, .badge-pending-assignment, .badge-under-review {
+    @apply px-4 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[10px] font-bold tracking-widest uppercase;
+  }
+  
+  .badge-approved {
+    @apply px-4 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-[10px] font-bold tracking-widest uppercase;
+  }
+  
+  .badge-rejected {
+    @apply px-4 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-full text-[10px] font-bold tracking-widest uppercase;
+  }
+
+  .badge-expired {
+    @apply px-4 py-1.5 bg-gray-100 text-gray-600 border border-gray-200 rounded-full text-[10px] font-bold tracking-widest uppercase;
+  }
+
+  /* Scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    @apply w-1.5 h-1.5;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-creamDark rounded-full hover:bg-secondary/40 transition-colors;
+  }
+}
+
+/* Utility: Scrollbar Hide — used for overflow-x-auto tables on mobile */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;     /* Firefox */
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;             /* Chrome, Safari, Opera */
+}

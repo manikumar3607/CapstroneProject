@@ -1,0 +1,97 @@
+<div class="glass-premium p-6 md:p-10 max-w-2xl mx-auto my-6 md:my-12 animate-fade-in relative overflow-hidden">
+    <div class="absolute -top-24 -right-24 w-64 h-64 bg-wine/5 blur-[100px] rounded-full"></div>
+
+    <div class="relative z-10">
+        <div class="flex items-center gap-4 mb-8">
+            <button routerLink="/policies" class="w-10 h-10 rounded-full bg-cream border border-creamDark flex items-center justify-center text-warmGray hover:bg-creamDark/50 hover:text-wine transition-all">
+                <i class="ri-arrow-left-line"></i>
+            </button>
+            <div>
+                <h2 class="text-3xl font-extrabold text-wineDark tracking-tight">Policy Application</h2>
+                <p class="text-warmGray text-sm mt-1">Configure your aerospace insurance coverage.</p>
+            </div>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" class="space-y-8">
+            <div *ngIf="error" class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-3">
+                <i class="ri-error-warning-line text-lg"></i>
+                {{ error }}
+            </div>
+
+            <div class="space-y-6">
+                <!-- Product Selection -->
+                <div class="group">
+                    <label class="block text-[10px] font-bold text-warmGray uppercase tracking-widest mb-3 ml-1 group-focus-within:text-wine transition-colors">Select Product</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div *ngFor="let prod of products" 
+                             (click)="selectedProductId = prod.id!"
+                             [ngClass]="{'border-wine bg-wine/5': selectedProductId === prod.id}"
+                             class="p-5 rounded-2xl border border-creamDark bg-cream/50 cursor-pointer hover:bg-cream transition-all relative">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-sm font-bold text-wineDark">{{ prod.name }}</span>
+                                <div *ngIf="selectedProductId === prod.id" class="w-4 h-4 rounded-full bg-wine flex items-center justify-center">
+                                    <i class="ri-check-line text-[10px] text-white"></i>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-warmGray leading-relaxed">{{ prod.description }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Asset Selection -->
+                <div>
+                    <label class="block text-[10px] font-bold text-warmGray uppercase tracking-widest mb-3 ml-1">Assigned Asset</label>
+                    <select name="assetId" [(ngModel)]="assetId" required #assetIdCtrl="ngModel"
+                        class="form-input w-full py-4 appearance-none"
+                        [ngClass]="{'border-rose-400 ring-1 ring-rose-400': assetIdCtrl.invalid && assetIdCtrl.touched}">
+                        <option [ngValue]="null" disabled>Select an available asset...</option>
+                        <option *ngFor="let asset of assets" [value]="asset.id">
+                            {{ asset.model }} — {{ asset.serialNumber }} (ID: {{ asset.id }})
+                        </option>
+                    </select>
+                    <div *ngIf="assetIdCtrl.invalid && assetIdCtrl.touched" class="mt-2 text-[10px] font-bold text-rose-600 uppercase tracking-tighter">
+                        You must assign an asset to this policy.
+                    </div>
+                </div>
+
+                <!-- Payment Frequency -->
+                <div>
+                    <label class="block text-[10px] font-bold text-warmGray uppercase tracking-widest mb-4 ml-1">Payment Interval</label>
+                    <div class="flex gap-4">
+                        <label class="flex-1 cursor-pointer group">
+                            <input type="radio" name="freq" [(ngModel)]="paymentFrequency" value="ANNUAL" class="hidden">
+                            <div [ngClass]="{'bg-wine/10 border-wine': paymentFrequency === 'ANNUAL'}"
+                                 class="p-4 rounded-2xl border border-creamDark bg-cream/50 text-center transition-all group-hover:bg-cream">
+                                <i class="ri-calendar-check-line mb-2 block text-xl" [class.text-wine]="paymentFrequency === 'ANNUAL'"></i>
+                                <span class="text-xs font-bold text-wineDark uppercase tracking-widest">Annual</span>
+                                <p class="text-[8px] text-warmGray/60 mt-1 uppercase">Recommended</p>
+                            </div>
+                        </label>
+                        <label class="flex-1 cursor-pointer group">
+                            <input type="radio" name="freq" [(ngModel)]="paymentFrequency" value="MONTHLY" class="hidden">
+                            <div [ngClass]="{'bg-emerald-50 border-emerald-500': paymentFrequency === 'MONTHLY'}"
+                                 class="p-4 rounded-2xl border border-creamDark bg-cream/50 text-center transition-all group-hover:bg-cream">
+                                <i class="ri-calendar-2-line mb-2 block text-xl" [class.text-emerald-600]="paymentFrequency === 'MONTHLY'"></i>
+                                <span class="text-xs font-bold text-wineDark uppercase tracking-widest">Monthly</span>
+                                <p class="text-[8px] text-warmGray/60 mt-1 uppercase">Flexible</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6 border-t border-creamDark">
+                <button type="submit" [disabled]="loading || !selectedProductId || !assetId"
+                    class="btn-primary w-full py-5 text-sm uppercase tracking-[0.2em] font-black group overflow-hidden relative">
+                    <span class="relative z-10 flex items-center justify-center gap-3">
+                        <i *ngIf="loading" class="ri-loader-4-line animate-spin"></i>
+                        {{ loading ? 'Encrypting Ledger...' : 'Initialize Policy Contract' }}
+                    </span>
+                </button>
+                <p class="text-center text-[10px] text-warmGray/50 mt-6 font-mono tracking-tighter uppercase">
+                    Terms & Conditions apply. Payouts are pro-rata for monthly plans.
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
